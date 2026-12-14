@@ -19,6 +19,17 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
     return ipcRenderer.invoke(channel, ...omit)
   },
 
-  // You can expose other APTs you need here.
-  // ...
+  // You can expose other APIs you need here.
 })
+
+contextBridge.exposeInMainWorld('sentenceApi', {
+  getAllSentences: () => ipcRenderer.invoke('sentences:getAll'),
+  getCurrentWeek: () => ipcRenderer.invoke('sentences:getCurrentWeek'),
+  getWeekSlots: () => ipcRenderer.invoke('sentences:getWeekSlots'),
+  addSentence: (input: AddSentenceInput | string) =>
+    ipcRenderer.invoke('sentences:add', input),
+  addBulk: (sentences: string[]) =>
+    ipcRenderer.invoke('sentences:addBulk', sentences),
+  toggleDailyPractice: (sentenceId: string, dayIndex: number) =>
+    ipcRenderer.invoke('sentences:toggleDailyPractice', sentenceId, dayIndex),
+} satisfies SentenceApi)

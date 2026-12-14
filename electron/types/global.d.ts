@@ -1,8 +1,27 @@
 interface Sentence {
   id: string;
-  title: string;
+  slot: number;
+  text: string;
   words: string[];
+  contextTag?: string;
+  linkedArticleTitle?: string;
+  dailyDots: boolean[];
   createdAt: string;
+}
+
+interface WeekSentenceSlot {
+  id?: string;
+  slot: number;
+  text: string | null;
+  contextTag?: string;
+  linkedArticleTitle?: string;
+  dailyDots: boolean[];
+}
+
+interface AddSentenceInput {
+  text: string;
+  contextTag?: string;
+  linkedArticleTitle?: string;
 }
 
 interface Week {
@@ -13,4 +32,13 @@ interface Week {
 
 interface DBData {
   week: Week[];
+}
+
+interface SentenceApi {
+  getAllSentences: () => Promise<Sentence[]>;
+  getCurrentWeek: () => Promise<Week>;
+  getWeekSlots: () => Promise<WeekSentenceSlot[]>;
+  addSentence: (input: AddSentenceInput | string) => Promise<Sentence>;
+  addBulk: (sentences: string[]) => Promise<Sentence[]>;
+  toggleDailyPractice: (sentenceId: string, dayIndex: number) => Promise<Sentence>;
 }

@@ -1,4 +1,5 @@
 export interface WeekSentenceSlot {
+  id?: string
   slot: number
   text: string | null
   contextTag?: string

@@ -4,26 +4,32 @@ import path from "node:path";
 
 const dbPath = path.join(app.getPath("userData"), "speachyy-db.json");
 
-const defaultData = {
-  week: [] as Week[],
-};
+function createDefaultData(): DBData {
+  return {
+    week: [],
+  };
+}
 
 export function readDB(): DBData {
   try {
     if (!fs.existsSync(dbPath)) {
-      fs.writeFileSync(dbPath, JSON.stringify(defaultData, null, 2), "utf-8");
-      return defaultData;
+      const initial = createDefaultData();
+      fs.writeFileSync(dbPath, JSON.stringify(initial, null, 2), "utf-8");
+      return initial;
     }
 
     const rawData = fs.readFileSync(dbPath, "utf-8");
-    return JSON.parse(rawData);
+    const parsed = JSON.parse(rawData) as Partial<DBData>;
+    return {
+      week: Array.isArray(parsed.week) ? parsed.week : [],
+    };
   } catch (error) {
     console.error("DB Read Error:", error);
-    return defaultData;
+    return createDefaultData();
   }
 }
 
-export function writeDB(data: typeof defaultData): boolean {
+export function writeDB(data: DBData): boolean {
   try {
     fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), "utf-8");
     return true;

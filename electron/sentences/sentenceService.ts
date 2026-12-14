@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { readDB, writeDB } from "../db/jsonDB";
 
+const MAX_SENTENCES_PER_WEEK = 15;
+const DAYS_IN_WEEK = 7;
+
+const createEmptyDailyDots = (): boolean[] => Array<boolean>(DAYS_IN_WEEK).fill(false);
+
 const getWeekStart = (referenceDate = new Date()): Date => {
   const monday = new Date(referenceDate);
   const day = referenceDate.getDay();
@@ -10,7 +15,7 @@ const getWeekStart = (referenceDate = new Date()): Date => {
   return monday;
 };
 
-const getCurrentWeek = (weeks: Week[]): Week | undefined => {
+const findCurrentWeek = (weeks: Week[]): Week | undefined => {
   const mondayTime = getWeekStart().getTime();
 
   return weeks.find((week) => {
@@ -22,7 +27,7 @@ const getCurrentWeek = (weeks: Week[]): Week | undefined => {
 };
 
 const getOrCreateCurrentWeek = (db: DBData): Week => {
-  let currentWeek = getCurrentWeek(db.week);
+  let currentWeek = findCurrentWeek(db.week);
 
   if (!currentWeek) {
     currentWeek = {
@@ -36,40 +41,153 @@ const getOrCreateCurrentWeek = (db: DBData): Week => {
   return currentWeek;
 };
 
+const buildSentence = (input: AddSentenceInput | string, slot: number): Sentence => {
+  const normalized: AddSentenceInput =
+    typeof input === "string" ? { text: input } : input;
+  const trimmedText = normalized.text.trim();
+
+  if (!trimmedText) {
+    throw new Error("Sentence text cannot be empty");
+  }
+
+  const contextTag = normalized.contextTag?.trim();
+  const linkedArticleTitle = normalized.linkedArticleTitle?.trim();
+
+  return {
+    id: randomUUID(),
+    slot,
+    text: trimmedText,
+    words: trimmedText.split(/\s+/),
+    ...(contextTag ? { contextTag } : {}),
+    ...(linkedArticleTitle ? { linkedArticleTitle } : {}),
+    dailyDots: createEmptyDailyDots(),
+    createdAt: new Date().toISOString(),
+  };
+};
+
 export const sentenceService = {
   getAllSentences(): Sentence[] {
     const db = readDB();
     return db.week.flatMap((week) => week.sentences);
   },
 
-  addSentence(sentence: string): Sentence {
+  getCurrentWeek(): Week {
     const db = readDB();
-    const trimmed = sentence.trim();
+    return (
+      findCurrentWeek(db.week) ?? {
+        id: randomUUID(),
+        date: getWeekStart().toISOString(),
+        sentences: [],
+      }
+    );
+  },
 
-    const newSentence: Sentence = {
-      id: randomUUID(),
-      title: trimmed,
-      words: trimmed ? trimmed.split(/\s+/) : [],
-      createdAt: new Date().toISOString(),
-    };
+  getWeekSlots(): WeekSentenceSlot[] {
+    const currentWeek = this.getCurrentWeek();
+    const bySlot = new Map<number, Sentence>();
 
+    currentWeek.sentences.forEach((sentence, index) => {
+      const slotNumber = sentence.slot || index + 1;
+      bySlot.set(slotNumber, sentence);
+    });
+
+    return Array.from({ length: MAX_SENTENCES_PER_WEEK }, (_, index) => {
+      const slot = index + 1;
+      const saved = bySlot.get(slot);
+
+      if (!saved) {
+        return {
+          slot,
+          text: null,
+          dailyDots: createEmptyDailyDots(),
+        };
+      }
+
+      return {
+        id: saved.id,
+        slot,
+        text: saved.text,
+        contextTag: saved.contextTag,
+        linkedArticleTitle: saved.linkedArticleTitle,
+        dailyDots:
+          saved.dailyDots?.length === DAYS_IN_WEEK
+            ? saved.dailyDots
+            : createEmptyDailyDots(),
+      };
+    });
+  },
+
+  addSentence(input: AddSentenceInput | string): Sentence {
+    const db = readDB();
     const currentWeek = getOrCreateCurrentWeek(db);
+
+    if (currentWeek.sentences.length >= MAX_SENTENCES_PER_WEEK) {
+      throw new Error("Maximum 15 sentences allowed per week");
+    }
+
+    const nextSlot = currentWeek.sentences.length + 1;
+    const newSentence = buildSentence(input, nextSlot);
+
     currentWeek.sentences.push(newSentence);
     writeDB(db);
 
     return newSentence;
   },
 
-  addBulk(sentences: Sentence[]): Sentence[] {
+  addBulk(sentences: string[]): Sentence[] {
+    if (!Array.isArray(sentences)) {
+      throw new Error("Batch input must be an array of strings");
+    }
+
     const db = readDB();
     const currentWeek = getOrCreateCurrentWeek(db);
     const prevSentences = currentWeek.sentences;
-    if (prevSentences.length >= 15) {
-      throw Error("Maximum 15 sentences allowed per week");
+
+    const cleanSentences = sentences
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+
+    if (cleanSentences.length === 0) {
+      throw new Error("Provide at least one non-empty sentence");
     }
 
-    prevSentences.push(...sentences);
+    const remaining = MAX_SENTENCES_PER_WEEK - prevSentences.length;
+    if (cleanSentences.length > remaining) {
+      throw new Error(
+        remaining <= 0
+          ? "Maximum 15 sentences allowed per week"
+          : `Only ${remaining} sentence(s) remaining for this week`
+      );
+    }
+
+    const created = cleanSentences.map((text, index) =>
+      buildSentence(text, prevSentences.length + index + 1)
+    );
+
+    prevSentences.push(...created);
     writeDB(db);
-    return sentences;
+
+    return created;
+  },
+
+  toggleDailyPractice(sentenceId: string, dayIndex: number): Sentence {
+    if (!Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex >= DAYS_IN_WEEK) {
+      throw new Error("dayIndex must be an integer between 0 (Mon) and 6 (Sun)");
+    }
+
+    const db = readDB();
+    for (const week of db.week) {
+      const target = week.sentences.find((sentence) => sentence.id === sentenceId);
+      if (target) {
+        if (!Array.isArray(target.dailyDots) || target.dailyDots.length !== DAYS_IN_WEEK) {
+          target.dailyDots = createEmptyDailyDots();
+        }
+        target.dailyDots[dayIndex] = !target.dailyDots[dayIndex];
+        writeDB(db);
+        return target;
+      }
+    }
+
+    throw new Error(`Sentence not found: ${sentenceId}`);
   },
 };
