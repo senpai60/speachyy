@@ -1,14 +1,14 @@
 interface Sentence {
   id: string;
   title: string;
-  words: [];
+  words: string[];
   createdAt: string;
 }
 
 interface Week {
   id: string;
   date: string;
-  sentences: sentence[];
+  sentences: Sentence[];
 }
 
 interface DBData {
