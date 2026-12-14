@@ -1,0 +1,45 @@
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.surface-card--elevated {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-default);
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid var(--border-subtle);
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+}
+
+.ui-pill--accent {
+  background-color: var(--accent-primary-soft);
+  border-color: rgba(139, 158, 255, 0.22);
+  color: var(--accent-primary);
+}
+
+.ui-pill--saved {
+  background-color: var(--accent-saved-soft);
+  border-color: rgba(110, 231, 183, 0.22);
+  color: var(--accent-saved);
+}
