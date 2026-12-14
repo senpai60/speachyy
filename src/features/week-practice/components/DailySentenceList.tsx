@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { SparkArrowIcon } from '../../../shared/components/Icons'
 import { Pill } from '../../../shared/components/Pill'
 import { SectionLabel } from '../../../shared/components/SectionLabel'
@@ -19,6 +20,12 @@ export function DailySentenceList({
   onSelectSlot,
   onToggleDay,
 }: DailySentenceListProps) {
+  const [focusOnly, setFocusOnly] = useState(false)
+
+  const visibleSlots = focusOnly
+    ? slots.filter((item) => item.text !== null && item.slot === selectedSlot)
+    : slots
+
   return (
     <SurfaceCard className="sentence-list-card">
       <div className="sentence-list__header">
@@ -26,13 +33,23 @@ export function DailySentenceList({
           <SectionLabel>Practice Queue</SectionLabel>
           <h2 className="sentence-list__title">Weekly 15-Sentence Sheet</h2>
         </div>
-        <Pill>{isLoading ? 'Loading...' : 'Mon – Sun cadence'}</Pill>
+        <div className="sentence-list__actions">
+          <button
+            type="button"
+            onClick={() => setFocusOnly((prev) => !prev)}
+            className={`focus-toggle-btn ${focusOnly ? 'focus-toggle-btn--active' : ''}`}
+          >
+            {focusOnly ? 'Show All 15' : 'Focus Current'}
+          </button>
+          <Pill>{isLoading ? 'Loading...' : 'Mon – Sun cadence'}</Pill>
+        </div>
       </div>
 
       <div className="sentence-list__rows">
-        {slots.map((item) => {
+        {visibleSlots.map((item) => {
           const isEmpty = item.text === null
           const isSelected = !isEmpty && item.slot === selectedSlot
+          const isDimmed = !focusOnly && !isEmpty && !isSelected
           const slotNumber = String(item.slot).padStart(2, '0')
 
           return (
@@ -45,7 +62,7 @@ export function DailySentenceList({
               }}
               className={`sentence-row ${isEmpty ? 'sentence-row--empty' : 'sentence-row--interactive'} ${
                 isSelected ? 'sentence-row--selected' : ''
-              }`.trim()}
+              } ${isDimmed ? 'sentence-row--dimmed' : ''}`.trim()}
             >
               <span className="sentence-row__index">{slotNumber}</span>
 

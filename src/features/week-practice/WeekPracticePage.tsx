@@ -24,6 +24,25 @@ export function WeekPracticePage() {
     toggleDay,
   } = useWeekPractice()
 
+  const filledSlots = slots.filter((slot) => slot.text !== null)
+  const activeIdx = activeSlot
+    ? filledSlots.findIndex((slot) => slot.slot === activeSlot.slot)
+    : -1
+  const hasPrev = activeIdx > 0
+  const hasNext = activeIdx >= 0 && activeIdx < filledSlots.length - 1
+
+  const handlePrev = () => {
+    if (hasPrev) {
+      setSelectedSlot(filledSlots[activeIdx - 1].slot)
+    }
+  }
+
+  const handleNext = () => {
+    if (hasNext) {
+      setSelectedSlot(filledSlots[activeIdx + 1].slot)
+    }
+  }
+
   return (
     <section className="week-page" aria-label="Week Practice">
       <WeekHeader
@@ -46,13 +65,17 @@ export function WeekPracticePage() {
         <PracticeFocusCard
           slot={activeSlot}
           todayIndex={todayIndex}
+          hasPrev={hasPrev}
+          hasNext={hasNext}
+          onPrev={handlePrev}
+          onNext={handleNext}
           onToggleToday={toggleDay}
         />
       </div>
 
       <DailySentenceList
         slots={slots}
-        selectedSlot={selectedSlot}
+        selectedSlot={activeSlot?.slot ?? selectedSlot}
         isLoading={isLoading}
         onSelectSlot={setSelectedSlot}
         onToggleDay={toggleDay}

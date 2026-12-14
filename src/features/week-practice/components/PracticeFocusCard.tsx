@@ -6,12 +6,20 @@ import { SurfaceCard } from '../../../shared/components/SurfaceCard'
 interface PracticeFocusCardProps {
   slot: WeekSentenceSlot | null
   todayIndex: number
+  hasPrev: boolean
+  hasNext: boolean
+  onPrev: () => void
+  onNext: () => void
   onToggleToday: (sentenceId: string, dayIndex: number) => void
 }
 
 export function PracticeFocusCard({
   slot,
   todayIndex,
+  hasPrev,
+  hasNext,
+  onPrev,
+  onNext,
   onToggleToday,
 }: PracticeFocusCardProps) {
   const isMarkedToday = Boolean(slot?.dailyDots[todayIndex])
@@ -51,7 +59,27 @@ export function PracticeFocusCard({
     <SurfaceCard elevated className="practice-card">
       <div className="practice-card__header">
         <SectionLabel>Today&apos;s Focus</SectionLabel>
-        <Pill tone="saved">{slotLabel}</Pill>
+        <div className="practice-card__nav">
+          <button
+            type="button"
+            className="btn-step"
+            disabled={!hasPrev}
+            onClick={onPrev}
+            aria-label="Previous sentence"
+          >
+            ←
+          </button>
+          <Pill tone="saved">{slotLabel}</Pill>
+          <button
+            type="button"
+            className="btn-step"
+            disabled={!hasNext}
+            onClick={onNext}
+            aria-label="Next sentence"
+          >
+            →
+          </button>
+        </div>
       </div>
 
       <p className="practice-card__quote">&ldquo;{slot.text}&rdquo;</p>
