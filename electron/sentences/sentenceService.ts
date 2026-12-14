@@ -1,6 +1,41 @@
 import { randomUUID } from "node:crypto";
 import { readDB, writeDB } from "../db/jsonDB";
 
+const getWeekStart = (referenceDate = new Date()): Date => {
+  const monday = new Date(referenceDate);
+  const day = referenceDate.getDay();
+
+  monday.setDate(referenceDate.getDate() - (day === 0 ? 6 : day - 1));
+  monday.setHours(0, 0, 0, 0);
+  return monday;
+};
+
+const getCurrentWeek = (weeks: Week[]): Week | undefined => {
+  const mondayTime = getWeekStart().getTime();
+
+  return weeks.find((week) => {
+    const weekDate = new Date(week.date);
+    weekDate.setHours(0, 0, 0, 0);
+
+    return weekDate.getTime() === mondayTime;
+  });
+};
+
+const getOrCreateCurrentWeek = (db: DBData): Week => {
+  let currentWeek = getCurrentWeek(db.week);
+
+  if (!currentWeek) {
+    currentWeek = {
+      id: randomUUID(),
+      date: getWeekStart().toISOString(),
+      sentences: [],
+    };
+    db.week.push(currentWeek);
+  }
+
+  return currentWeek;
+};
+
 export const sentenceService = {
   getAllSentences(): Sentence[] {
     const db = readDB();
@@ -18,19 +53,23 @@ export const sentenceService = {
       createdAt: new Date().toISOString(),
     };
 
-    let currentWeek = db.week[db.week.length - 1];
-    if (!currentWeek) {
-      currentWeek = {
-        id: randomUUID(),
-        date: new Date().toISOString(),
-        sentences: [],
-      };
-      db.week.push(currentWeek);
-    }
-
+    const currentWeek = getOrCreateCurrentWeek(db);
     currentWeek.sentences.push(newSentence);
     writeDB(db);
 
     return newSentence;
+  },
+
+  addBulk(sentences: Sentence[]): Sentence[] {
+    const db = readDB();
+    const currentWeek = getOrCreateCurrentWeek(db);
+    const prevSentences = currentWeek.sentences;
+    if (prevSentences.length >= 15) {
+      throw Error("Maximum 15 sentences allowed per week");
+    }
+
+    prevSentences.push(...sentences);
+    writeDB(db);
+    return sentences;
   },
 };
