@@ -25,17 +25,18 @@
 }
 
 .app-brand__mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, rgba(139, 158, 255, 0.24), rgba(110, 231, 183, 0.16));
-  border: 1px solid rgba(139, 158, 255, 0.28);
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, rgba(226, 160, 99, 0.24), rgba(124, 196, 155, 0.14));
+  border: 1px solid var(--accent-primary-border);
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--accent-primary);
 }
 
 .app-brand__text {
@@ -44,9 +45,9 @@
 }
 
 .app-brand__name {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
@@ -80,13 +81,13 @@
 }
 
 .app-nav__item:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgba(255, 250, 240, 0.035);
   color: var(--text-primary);
 }
 
 .app-nav__item--active {
   background-color: var(--bg-surface-elevated);
-  border-color: var(--border-subtle);
+  border-color: var(--border-default);
   color: var(--text-primary);
 }
 
@@ -120,9 +121,9 @@
 }
 
 .app-sidebar__footer {
-  padding: 12px 10px;
+  padding: 12px 12px;
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: rgba(255, 250, 240, 0.02);
   border: 1px solid var(--border-subtle);
 }
 

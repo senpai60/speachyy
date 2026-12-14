@@ -55,9 +55,9 @@ export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {
         </div>
 
         <div className="app-sidebar__footer">
-          <div className="app-sidebar__footer-title">Design Layout Mode</div>
+          <div className="app-sidebar__footer-title">Daily Rhythm</div>
           <div className="app-sidebar__footer-desc">
-            Static UI structure ready for feature logic.
+            15 sentences a week, read and spoken every day.
           </div>
         </div>
       </aside>

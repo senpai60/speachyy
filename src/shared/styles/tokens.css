@@ -1,42 +1,44 @@
 :root {
-  /* Core Dark Surfaces */
-  --bg-canvas: #0b0d10;
-  --bg-sidebar: #0e1116;
-  --bg-surface: #13171e;
-  --bg-surface-elevated: #181d26;
-  --bg-surface-hover: #1d232e;
-  --bg-input: #0d1015;
+  /* Warm Obsidian Dark Surfaces (no cold blue cast) */
+  --bg-canvas: #111110;
+  --bg-sidebar: #0c0c0b;
+  --bg-surface: #181816;
+  --bg-surface-elevated: #1f1f1c;
+  --bg-surface-hover: #252521;
+  --bg-input: #131311;
 
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.1);
-  --border-focus: rgba(139, 158, 255, 0.42);
+  /* Hairline Warm Borders */
+  --border-subtle: rgba(255, 250, 240, 0.065);
+  --border-default: rgba(255, 250, 240, 0.11);
+  --border-focus: rgba(226, 160, 99, 0.48);
 
-  /* Typography */
-  --text-primary: #eceff4;
-  --text-secondary: #9aa3b2;
-  --text-muted: #626b7a;
+  /* High-Readability Warm Typography */
+  --text-primary: #f3f1ec;
+  --text-secondary: #a8a39a;
+  --text-muted: #6f6a62;
+  --text-reading: #e3dfd7;
 
-  /* Minimal Accents */
-  --accent-primary: #8b9eff;
-  --accent-primary-soft: rgba(139, 158, 255, 0.12);
-  --accent-saved: #6ee7b7;
-  --accent-saved-soft: rgba(110, 231, 183, 0.1);
-  --accent-warm: #fbbf24;
-  --accent-warm-soft: rgba(251, 191, 36, 0.1);
+  /* Editorial Amber & Sage Accents */
+  --accent-primary: #e2a063;
+  --accent-primary-ink: #17120c;
+  --accent-primary-soft: rgba(226, 160, 99, 0.12);
+  --accent-primary-border: rgba(226, 160, 99, 0.28);
+
+  --accent-saved: #7cc49b;
+  --accent-saved-soft: rgba(124, 196, 155, 0.12);
+  --accent-saved-border: rgba(124, 196, 155, 0.28);
 
   /* Font Stacks */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Newsreader', 'Georgia', 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-pill: 9999px;
 
   /* Spacing & Layout */
-  --sidebar-width: 232px;
-  --header-height: 56px;
+  --sidebar-width: 236px;
 }
