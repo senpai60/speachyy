@@ -27,3 +27,8 @@ electron.contextBridge.exposeInMainWorld("sentenceApi", {
   addBulk: (sentences) => electron.ipcRenderer.invoke("sentences:addBulk", sentences),
   toggleDailyPractice: (sentenceId, dayIndex) => electron.ipcRenderer.invoke("sentences:toggleDailyPractice", sentenceId, dayIndex)
 });
+electron.contextBridge.exposeInMainWorld("geminiApi", {
+  setApiKey: (apiKey) => electron.ipcRenderer.invoke("gemini:setApiKey", apiKey),
+  checkApiKey: () => electron.ipcRenderer.invoke("gemini:checkApiKey"),
+  removeApiKey: () => electron.ipcRenderer.invoke("gemini:removeApiKey")
+});

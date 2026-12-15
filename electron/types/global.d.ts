@@ -32,6 +32,7 @@ interface Week {
 
 interface DBData {
   week: Week[];
+  geminiKey: string;
 }
 
 interface SentenceApi {
@@ -40,5 +41,14 @@ interface SentenceApi {
   getWeekSlots: () => Promise<WeekSentenceSlot[]>;
   addSentence: (input: AddSentenceInput | string) => Promise<Sentence>;
   addBulk: (sentences: string[]) => Promise<Sentence[]>;
-  toggleDailyPractice: (sentenceId: string, dayIndex: number) => Promise<Sentence>;
+  toggleDailyPractice: (
+    sentenceId: string,
+    dayIndex: number,
+  ) => Promise<Sentence>;
+}
+
+interface GeminiApi {
+  setApiKey: (apiKey: string) => Promise<boolean>;
+  checkApiKey: () => Promise<boolean>;
+  removeApiKey: () => Promise<boolean>;
 }

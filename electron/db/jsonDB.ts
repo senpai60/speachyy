@@ -7,6 +7,7 @@ const dbPath = path.join(app.getPath("userData"), "speachyy-db.json");
 function createDefaultData(): DBData {
   return {
     week: [],
+    geminiKey: "",
   };
 }
 
@@ -22,6 +23,7 @@ export function readDB(): DBData {
     const parsed = JSON.parse(rawData) as Partial<DBData>;
     return {
       week: Array.isArray(parsed.week) ? parsed.week : [],
+      geminiKey: typeof parsed.geminiKey === "string" ? parsed.geminiKey : "",
     };
   } catch (error) {
     console.error("DB Read Error:", error);

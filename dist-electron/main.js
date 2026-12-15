@@ -1,4 +1,4 @@
-import { app, ipcMain, BrowserWindow } from "electron";
+import { app, ipcMain, safeStorage, BrowserWindow } from "electron";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -6,7 +6,8 @@ import fs from "node:fs";
 const dbPath = path.join(app.getPath("userData"), "speachyy-db.json");
 function createDefaultData() {
   return {
-    week: []
+    week: [],
+    geminiKey: ""
   };
 }
 function readDB() {
@@ -19,7 +20,8 @@ function readDB() {
     const rawData = fs.readFileSync(dbPath, "utf-8");
     const parsed = JSON.parse(rawData);
     return {
-      week: Array.isArray(parsed.week) ? parsed.week : []
+      week: Array.isArray(parsed.week) ? parsed.week : [],
+      geminiKey: typeof parsed.geminiKey === "string" ? parsed.geminiKey : ""
     };
   } catch (error) {
     console.error("DB Read Error:", error);
@@ -212,6 +214,71 @@ function registerSentenceIpc() {
     (_event, sentenceId, dayIndex) => sentenceService.toggleDailyPractice(sentenceId, dayIndex)
   );
 }
+const ENCRYPTED_PREFIX = "enc:";
+function hasGeminiKey() {
+  var _a;
+  const db = readDB();
+  return Boolean((_a = db.geminiKey) == null ? void 0 : _a.trim());
+}
+function setGeminiKey(apiKey) {
+  const trimmed = typeof apiKey === "string" ? apiKey.trim() : "";
+  if (!trimmed) {
+    return false;
+  }
+  if (!safeStorage.isEncryptionAvailable()) {
+    throw new Error("OS secure encryption is unavailable");
+  }
+  const db = readDB();
+  const encrypted = safeStorage.encryptString(trimmed).toString("base64");
+  db.geminiKey = `${ENCRYPTED_PREFIX}${encrypted}`;
+  return writeDB(db);
+}
+function getGeminiKey() {
+  var _a;
+  const db = readDB();
+  const stored = (_a = db.geminiKey) == null ? void 0 : _a.trim();
+  if (!stored) {
+    return null;
+  }
+  if (stored.startsWith(ENCRYPTED_PREFIX)) {
+    const buffer = Buffer.from(stored.slice(ENCRYPTED_PREFIX.length), "base64");
+    return safeStorage.decryptString(buffer);
+  }
+  return stored;
+}
+function removeGeminiKey() {
+  const db = readDB();
+  if (!db.geminiKey) {
+    return false;
+  }
+  db.geminiKey = "";
+  return writeDB(db);
+}
+const GeminiApiService = {
+  hasGeminiKey,
+  setGeminiKey,
+  getGeminiKey,
+  removeGeminiKey
+};
+const GEMINI_CHANNELS = {
+  setApiKey: "gemini:setApiKey",
+  checkApiKey: "gemini:checkApiKey",
+  removeApiKey: "gemini:removeApiKey"
+};
+function registerGeminiIpc() {
+  ipcMain.handle(
+    GEMINI_CHANNELS.setApiKey,
+    (_event, apiKey) => GeminiApiService.setGeminiKey(apiKey)
+  );
+  ipcMain.handle(
+    GEMINI_CHANNELS.checkApiKey,
+    () => GeminiApiService.hasGeminiKey()
+  );
+  ipcMain.handle(
+    GEMINI_CHANNELS.removeApiKey,
+    () => GeminiApiService.removeGeminiKey()
+  );
+}
 const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path.join(__dirname$1, "..");
 const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
@@ -248,6 +315,7 @@ app.on("activate", () => {
 });
 app.whenReady().then(() => {
   registerSentenceIpc();
+  registerGeminiIpc();
   createWindow();
 });
 export {

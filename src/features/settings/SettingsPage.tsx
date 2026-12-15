@@ -1,6 +1,7 @@
 import { Pill } from '../../shared/components/Pill'
 import { SectionLabel } from '../../shared/components/SectionLabel'
 import { DataStorageCard } from './components/DataStorageCard'
+import { GeminiApiCard } from './components/GeminiApiCard'
 import { PracticePreferencesCard } from './components/PracticePreferencesCard'
 import { ReadingAppearanceCard } from './components/ReadingAppearanceCard'
 import './settings.css'
@@ -16,12 +17,13 @@ export function SettingsPage() {
           </div>
           <h1 className="settings-header__title">Settings</h1>
           <p className="settings-header__subtitle">
-            Configure weekly practice rhythm, reading comfort, and local storage
+            Configure weekly practice rhythm, Gemini AI access, reading comfort, and local storage
           </p>
         </div>
       </header>
 
       <div className="settings-grid">
+        <GeminiApiCard />
         <PracticePreferencesCard />
         <ReadingAppearanceCard />
         <DataStorageCard />
