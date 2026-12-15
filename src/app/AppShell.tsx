@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
-import { ArticleBookIcon, CalendarWeekIcon } from '../shared/components/Icons'
+import {
+  ArticleBookIcon,
+  CalendarWeekIcon,
+  SettingsIcon,
+} from '../shared/components/Icons'
 import { SectionLabel } from '../shared/components/SectionLabel'
 import { FEATURE_NAV_ITEMS, type FeatureTab } from './navigation'
 import './AppShell.css'
@@ -14,7 +18,10 @@ function renderFeatureIcon(id: FeatureTab) {
   if (id === 'week-practice') {
     return <CalendarWeekIcon size={16} />
   }
-  return <ArticleBookIcon size={16} />
+  if (id === 'articles') {
+    return <ArticleBookIcon size={16} />
+  }
+  return <SettingsIcon size={16} />
 }
 
 export function AppShell({ activeTab, onSelectTab, children }: AppShellProps) {

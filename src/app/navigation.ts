@@ -1,4 +1,4 @@
-export type FeatureTab = 'week-practice' | 'articles'
+export type FeatureTab = 'week-practice' | 'articles' | 'settings'
 
 export interface NavFeatureItem {
   id: FeatureTab
@@ -16,5 +16,10 @@ export const FEATURE_NAV_ITEMS: NavFeatureItem[] = [
     id: 'articles',
     label: 'Articles',
     hint: 'Related & saved',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    hint: 'Preferences & data',
   },
 ]
