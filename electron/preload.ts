@@ -33,3 +33,9 @@ contextBridge.exposeInMainWorld('sentenceApi', {
   toggleDailyPractice: (sentenceId: string, dayIndex: number) =>
     ipcRenderer.invoke('sentences:toggleDailyPractice', sentenceId, dayIndex),
 } satisfies SentenceApi)
+
+contextBridge.exposeInMainWorld('geminiApi', {
+  setApiKey: (apiKey: string) => ipcRenderer.invoke('gemini:setApiKey', apiKey),
+  checkApiKey: () => ipcRenderer.invoke('gemini:checkApiKey'),
+  removeApiKey: () => ipcRenderer.invoke('gemini:removeApiKey'),
+} satisfies GeminiApi)

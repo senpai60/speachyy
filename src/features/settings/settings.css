@@ -175,6 +175,122 @@
   flex-shrink: 0;
 }
 
+/* Gemini API Key Form */
+.settings-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.gemini-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gemini-input-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+}
+
+.gemini-input {
+  width: 100%;
+  padding: 9px 56px 9px 13px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.gemini-input::placeholder {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+}
+
+.gemini-input:focus {
+  border-color: var(--border-focus);
+}
+
+.gemini-reveal-btn {
+  position: absolute;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.gemini-reveal-btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 250, 240, 0.05);
+}
+
+.gemini-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-btn-primary {
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-primary-ink);
+  background-color: var(--accent-primary);
+  transition: filter 140ms ease;
+}
+
+.settings-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.settings-btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.settings-btn-danger {
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(229, 133, 123, 0.3);
+  background-color: rgba(229, 133, 123, 0.08);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #e5857b;
+  transition: background-color 140ms ease;
+}
+
+.settings-btn-danger:hover:not(:disabled) {
+  background-color: rgba(229, 133, 123, 0.16);
+}
+
+.settings-btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-msg {
+  font-size: 12px;
+}
+
+.settings-msg--success {
+  color: var(--accent-saved);
+}
+
+.settings-msg--error {
+  color: #e5857b;
+}
+
 @media (max-width: 720px) {
   .settings-row {
     flex-direction: column;
